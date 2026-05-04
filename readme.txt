@@ -1,6 +1,5 @@
 README
 Author: Rojan Banmali (rb3199)
-CSEE4119
 Udpchat Application
 ========================================
 
