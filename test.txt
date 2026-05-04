@@ -1,0 +1,287 @@
+Test Results
+
+Below are the test results of udpchat application.
+=============================================================
+1) Log in in and registering:
+
+$ ./udpchat -c client2  0.0.0.0 1024 1026
+
+[Client list updated]
+[Total clients: 2]
+
+   name     ip          port   online
+--------------------------------------
+0) client1 127.0.0.1      1025   1
+1) client2 127.0.0.1      1026   1
+>>> [Welcome you are registered]
+>>>
+=============================================================
+2) registration fail due to duplicate client_name:
+
+client1 terminal:
+
+$ ./udpchat -c client1 0.0.0.0 1024 1025
+
+[Client list updated]
+[Total clients: 1]
+
+   name     ip          port   online
+--------------------------------------
+0) client1 127.0.0.1      1025   1
+>>> [Welcome you are registered]
+>>>
+
+new terminal:
+*if same client name on same port tries to login:
+
+./udpchat -c client1 0.0.0.0 1024 1025
+Error server binding: Address already in use
+
+**if same client name on different port tries to
+login:
+
+./udpchat -c client1 0.0.0.0 1024 1026
+[client_name already exist. Choose a different name.]
+>>>
+$
+
+
+=============================================================
+3) Deregistering:
+
+After successful deregisterationg of client 2. Updated client list
+is broadcasted by the server.
+
+   name     ip          port   online
+--------------------------------------
+0) client1 127.0.0.1      1025   1
+1) client2 127.0.0.1      1026   1
+2) client3 127.0.0.1      1027   1
+>>> [Welcome you are registered]
+>>> dereg
+[Deregistration successful]
+>>>
+
+*client1 Terminal:
+
+[Total clients: 3]
+
+   name     ip          port   online
+--------------------------------------
+0) client1 127.0.0.1      1025   1
+1) client2 127.0.0.1      1026   0
+2) client3 127.0.0.1      1027   1
+>>> [Welcome you are registered]
+>>>
+
+*client3 Terminal:
+[Total clients: 3]
+
+   name     ip          port   online
+--------------------------------------
+0) client1 127.0.0.1      1025   1
+1) client2 127.0.0.1      1026   0
+2) client3 127.0.0.1      1027   1
+>>> [Welcome you are registered]
+>>>
+=================================================================
+4) De-registration Fail:
+
+If the server doesn't respond to the client's deregistration
+request, the client tries again 5 times in 200msec interval.
+If the server still doesn't respond, the client exits. Any
+dynamically allocated memory is freed.
+
+Force quit server by pressing CTRL-C.
+
+Server terminal:
+
+   name     ip          port   online
+--------------------------------------
+0) client3 127.0.0.1      1027   1
+1) client2 127.0.0.1      1026   1
+2) client1 127.0.0.1      1025   1
+>>> ^C
+
+Then type dereg command on client2.
+
+*client2 terminal:
+
+   name     ip          port   online
+--------------------------------------
+0) client1 127.0.0.1      1025   1
+1) client2 127.0.0.1      1026   1
+2) client3 127.0.0.1      1027   1
+>>> [Welcome you are registered]
+>>> dereg
+Requesting server to deregister...
+>>> Requesting server to deregister...
+>>> Requesting server to deregister...
+>>> Requesting server to deregister...
+>>> Requesting server to deregister...
+>>> [Failed to deregister.]
+>>> [Exiting..]
+
+=================================================================
+5) re-Registration:
+
+After Re-registering client 2, server broadcast updated client
+list.
+
+>>> [Welcome you are registered]
+>>> dereg
+[Deregistration successful]
+>>> reg
+
+[Client list updated]
+[Total clients: 3]
+
+   name     ip          port   online
+--------------------------------------
+0) client1 127.0.0.1      1025   1
+1) client2 127.0.0.1      1026   0
+2) client3 127.0.0.1      1027   1
+>>>
+[Client list updated]
+[Total clients: 3]
+
+   name     ip          port   online
+--------------------------------------
+0) client1 127.0.0.1      1025   1
+1) client2 127.0.0.1      1026   1
+2) client3 127.0.0.1      1027   1
+>>> [Welcome you are registered]
+>>>
+
+====================================================================
+6) Messaging:
+
+*client1 terminal:
+
+   name     ip          port   online
+--------------------------------------
+0) client1 127.0.0.1      1025   1
+1) client3 127.0.0.1      1027   1
+2) client2 127.0.0.1      1026   1
+>>> [Welcome you are registered]
+>>> send client3 heyyyy!!
+[Message recieved by client3]
+>>> client3 : whaat up!
+>>>
+
+*client3 terminal:
+
+   name     ip          port   online
+--------------------------------------
+0) client1 127.0.0.1      1025   1
+1) client3 127.0.0.1      1027   1
+2) client2 127.0.0.1      1026   1
+>>> [Welcome you are registered]
+>>> client1 : heyyyy!!
+>>> send clien1 whaat up!***
+send client1 whaat up!
+[Message recieved by client1]
+>>>
+
+***note any wrong command or message to client
+that is not registered is simply ignored.
+
+====================================================================
+7) Messaging Failure and offline message:
+
+If recieving client does not send ACK, the sender client tries to
+send the message again within set interval for set number of times.
+If the recieving client still does not respond, the message is sent to
+the server. The server tries to ping the recieving client. If the the
+recieving client doesn't respond to server's ping, server saves the message in
+a text file [client_name].txt. The server then broadcasts the updated
+client list to all online clients.
+
+When recieving client comes online, the stored message is sent by
+the server with date and time of when the message was recieved.
+
+*client3 terminal:
+
+>>> send client2 welcome to cs4119
+[Message recieved by client2]
+>>> send client2 are you there?
+trying...
+trying...
+trying...
+trying...
+trying...
+[No ACK from client2, message sent to server.]
+[Messages recieved by server and saved]
+>>>
+[Client list updated]
+[Total clients: 3]
+
+   name     ip          port   online
+--------------------------------------
+0) client1 127.0.0.1      1025   1
+1) client3 127.0.0.1      1027   1
+2) client2 127.0.0.1      1026   0
+>>> [Welcome you are registered]
+>>>
+
+*Server terminal:
+
+>>> [Recieved offline message.]
+>>> pinging client2...
+>>> pinging client2...
+>>> pinging client2...
+
+*client2 terminal after loggin in:
+
+[You have messages]
+client3: are you there?>Thu Jun  3 16:43:39 2021
+
+[Client list updated]
+[Total clients: 3]
+
+   name     ip          port   online
+--------------------------------------
+0) client1 127.0.0.1      1025   1
+1) client3 127.0.0.1      1027   1
+2) client2 127.0.0.1      1026   1
+>>> [Welcome you are registered]
+>>>
+
+====================================================================
+8) Offline messages:
+
+If a client is office. The message is sent directly to the server.
+Everytime server recieves the message it tries to check id the recieving
+client is online. If the client is online it broadcasts the updated list
+to all the clients. The message is saved in the server and sent out when
+the user comes online next time.
+
+*client2 screen:
+
+>>> send client3 this is an offline message
+[Message sent to server.]
+[Messages recieved by server and saved]
+>>> send client3 when are you going to come online?
+[Message sent to server.]
+[Messages recieved by server and saved]
+>>>
+
+*clien3 screen:
+
+[You have messages]
+client2: hi hi hi >Thu Jun  3 17:09:19 2021
+client2: this is an offline message>Thu Jun  3 17:09:35 2021
+client2: when are you going to come online?>Thu Jun  3 17:10:06 2021
+
+[Client list updated]
+[Total clients: 3]
+
+   name     ip          port   online
+--------------------------------------
+0) client1 127.0.0.1      1025   1
+1) client3 127.0.0.1      1027   1
+2) client2 127.0.0.1      1026   1
+>>> [Welcome you are registered]
+>>>
+
+======================================================================
